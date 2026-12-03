@@ -48,7 +48,7 @@ cont-rm-all: ## remove all containers
 img-clean: img-rm-dang img-rm ## clean dangling and jupyter images
 img-list: ## list jupyter images
 	@echo "Listing $(OWNER) images ..."
-	@docker images "$(OWNER)/*" | awk '/$(TAG)/ {print $$1 ":" $$3}'
+	@docker images "$(OWNER)/*" | awk '/$(TAG)/ {print $$1 ":" $$2}'
 img-rm: ## remove jupyter images
 	@echo "Removing $(OWNER) images ..."
 	-docker rmi --force $(shell docker images --quiet "$(OWNER)/*") 2> /dev/null

@@ -1,4 +1,4 @@
-ARG IMAGE
+ARG IMAGE=quay.io/jupyter/minimal-notebook:hub-5.4.3
 FROM $IMAGE
 
 USER root
@@ -7,30 +7,17 @@ USER root
 RUN apt-get update --yes && \
     apt-get install --yes --no-install-recommends \
     build-essential \
-    rclone \
-    nodejs && \
+    rclone && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Switch back to jovyan to avoid accidental container runs as root
 USER ${NB_UID}
 
-# Replace all favicons with Nectar logo and install our theme extension
-COPY favicon.ico /tmp
-RUN cp /tmp/favicon.ico /opt/conda/share/jupyterhub/static/favicon.ico || true && \
-    cp /tmp/favicon.ico /opt/conda/lib/python3.13/site-packages/jupyter_server/static/favicon.ico || true && \
-    cp /tmp/favicon.ico /opt/conda/lib/python3.13/site-packages/jupyter_server/static/favicons/favicon.ico || true && \
-    cp /tmp/favicon.ico /opt/conda/lib/python3.13/site-packages/nbclassic/static/base/images/favicon.ico || true && \
-    cp /tmp/favicon.ico /opt/conda/lib/python3.13/site-packages/nbclassic/static/favicon.ico || true && \
-    cp /tmp/favicon.ico /opt/conda/lib/python3.13/site-packages/notebook/static/base/images/favicon.ico || true && \
-    cp /tmp/favicon.ico /opt/conda/lib/python3.13/site-packages/notebook/static/favicon.ico || true && \
-    pip install git+https://github.com/andybotting/nectar_jupyterlab_theme.git && \
-    pip install jupyter-resource-usage jupyterlab-logout
-
 # Install Python 3 packages
 RUN mamba install --yes \
     's3contents' \
     'hybridcontents' \
-    'nodejs' && \
+    'nodejs>=20.19' && \
     printf '%s\n' \
            "" \
            "c.ResourceUseDisplay.track_cpu_percent = True" \
@@ -42,10 +29,14 @@ RUN mamba install --yes \
     fix-permissions "${CONDA_DIR}" && \
     fix-permissions "/home/${NB_USER}"
 
+# Install our theme and any other useful extensions
+RUN pip install git+https://github.com/andybotting/nectar_jupyterlab_theme.git && \
+    pip install jupyter-resource-usage jupyterlab-logout
+
 # Install our customisations to the frontend
 COPY overrides.json /tmp
-RUN mkdir -p ${NB_PYTHON_PREFIX}/share/jupyter/lab/settings && \
-    cp /tmp/overrides.json ${NB_PYTHON_PREFIX}/share/jupyter/lab/settings/overrides.json
+RUN mkdir -p ${CONDA_DIR}/share/jupyter/lab/settings && \
+    cp /tmp/overrides.json ${CONDA_DIR}/share/jupyter/lab/settings/overrides.json
 
 ENV PATH="${HOME}/.local/bin:${PATH}" \
     PIP_USER=1
