@@ -67,6 +67,12 @@ The images are then tagged with the standard Docker `Image ID` so we have an
 immutable tag to reference them with. They also include the upstream tag
 (currently using `hub-5.4.3`) for reference.
 
+The images go to the private `nectar-jupyterhub` project, so log in first with
+the project's push robot account, `robot$nectar-jupyterhub+push`:
+```
+docker login -u 'robot$nectar-jupyterhub+push' registry.rc.nectar.org.au
+```
+
 Once you're ready, you can the push the images to the registry:
 ```
 make push/minimal-notebook
@@ -82,9 +88,9 @@ go into Helm chart values in the JupyterHub config in the
 [containers repo](https://git.rc.nectar.org.au/internal/containers)
 
 ```
-$ docker images | awk '/registry.rc.nectar.org.au\/nectar\/jupyter-.*hub-5.4.3/ {print $1 ":" $3}'
-registry.rc.nectar.org.au/nectar/jupyter-datascience-notebook:9c5ee67a3531
-registry.rc.nectar.org.au/nectar/jupyter-scipy-notebook:758ef9e36fba
-registry.rc.nectar.org.au/nectar/jupyter-r-notebook:7e4e982de33d
-registry.rc.nectar.org.au/nectar/jupyter-minimal-notebook:920172ce630a
+$ docker images | awk '/registry.rc.nectar.org.au\/nectar-jupyterhub\/jupyter-.*hub-5.4.3/ {print $1 ":" $3}'
+registry.rc.nectar.org.au/nectar-jupyterhub/jupyter-datascience-notebook:9c5ee67a3531
+registry.rc.nectar.org.au/nectar-jupyterhub/jupyter-scipy-notebook:758ef9e36fba
+registry.rc.nectar.org.au/nectar-jupyterhub/jupyter-r-notebook:7e4e982de33d
+registry.rc.nectar.org.au/nectar-jupyterhub/jupyter-minimal-notebook:920172ce630a
 ```

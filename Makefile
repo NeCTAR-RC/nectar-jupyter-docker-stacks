@@ -1,6 +1,6 @@
 # Use bash for inline if-statements in arch_patch target
 SHELL:=bash
-OWNER?=registry.rc.nectar.org.au/nectar
+OWNER?=registry.rc.nectar.org.au/nectar-jupyterhub
 TAG?=hub-5.4.3
 
 SOURCE_REGISTRY=quay.io
